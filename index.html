@@ -50,7 +50,7 @@
         <span><strong>Cavi</strong><small>Optometria</small></span>
       </a>
       <nav id="navMenu">
-        <button class="nav-item active" data-view="form"><span>＋</span> Novo cadastro</button>
+        <button class="nav-item client-only active" data-view="form"><span>＋</span> Agendar visita</button>
         <button class="nav-item admin-only" data-view="records"><span>▤</span> Cadastros</button>
       </nav>
       <div class="sidebar-bottom">
@@ -75,7 +75,7 @@
             <h2>Marque sua visita</h2>
             <p class="muted">Preencha os dados abaixo para solicitar seu atendimento.</p>
           </div>
-          <div class="attendant-badge">Atendente: <strong id="attendantName"></strong></div>
+          <div class="attendant-badge">Cliente: <strong id="attendantName"></strong></div>
         </div>
 
         <form id="patientForm">
@@ -100,17 +100,15 @@
       <section id="recordsView" class="hidden">
         <div class="page-heading records-heading">
           <div><p class="eyebrow">Visão geral</p><h2>Agendamentos</h2><p class="muted">Consulte todas as solicitações enviadas pelos clientes.</p></div>
-          <button id="newRecordBtn" class="primary-btn">＋ Novo cadastro</button>
         </div>
         <div class="stats">
           <article><span class="stat-icon">◎</span><div><small>Total de agendamentos</small><strong id="totalRecords">0</strong></div></article>
           <article><span class="stat-icon">↗</span><div><small>Solicitações hoje</small><strong id="todayRecords">0</strong></div></article>
-          <article><span class="stat-icon">♙</span><div><small>Clientes</small><strong id="totalAttendants">0</strong></div></article>
+          <article><span class="stat-icon">♙</span><div><small>Próximas visitas</small><strong id="totalAttendants">0</strong></div></article>
         </div>
         <div class="records-card">
           <div class="records-toolbar">
             <div class="search-box"><span>⌕</span><input id="searchRecords" placeholder="Buscar por cliente, telefone ou endereço..."></div>
-            <select id="filterAttendant"><option value="">Todos os atendentes</option></select>
           </div>
           <div id="recordsList" class="records-list"></div>
         </div>

@@ -37,8 +37,9 @@ function enterApp(name) {
   $("#sidebarName").textContent = state.user;
   $("#attendantName").textContent = state.user;
   $("#userInitial").textContent = state.user.charAt(0).toUpperCase();
-  $("#userRole").textContent = isAdmin() ? "Administrador" : "Atendente";
+  $("#userRole").textContent = isAdmin() ? "Administrador" : "Cliente";
   $$(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin()));
+  $$(".client-only").forEach(el => el.classList.toggle("hidden", isAdmin()));
   switchView(isAdmin() ? "records" : "form");
 }
 
@@ -66,28 +67,19 @@ function saveRecords() {
 
 function renderRecords() {
   const search = $("#searchRecords").value.trim().toLocaleLowerCase("pt-BR");
-  const attendant = $("#filterAttendant").value;
   const today = new Date().toISOString().slice(0, 10);
-  const attendants = [...new Set(state.records.map(record => record.attendant))].sort();
 
   $("#totalRecords").textContent = state.records.length;
   $("#todayRecords").textContent = state.records.filter(record => record.createdAt.slice(0, 10) === today).length;
-  $("#totalAttendants").textContent = attendants.length;
-
-  const currentFilter = $("#filterAttendant").value;
-  $("#filterAttendant").innerHTML = '<option value="">Todos os atendentes</option>' +
-    attendants.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
-  $("#filterAttendant").value = currentFilter;
+  $("#totalAttendants").textContent = state.records.filter(record => record.visitDate >= today).length;
 
   const filtered = state.records.filter(record => {
-    const matchesText = !search || `${record.patientName} ${record.phone || ""} ${record.attendant} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
-    return matchesText && (!attendant || record.attendant === attendant);
+    return !search || `${record.patientName} ${record.phone || ""} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
   });
 
   $("#recordsList").innerHTML = filtered.length ? filtered.map(record => `
     <article class="record-row">
       <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.phone || "Sem telefone")}</small></div></div>
-      <div><strong>${escapeHtml(record.attendant)}</strong><small>Atendente</small></div>
       <div><strong>${formatDate(record.visitDate)} às ${escapeHtml(record.visitTime || "—")}</strong><small>Data da visita</small></div>
       <div class="record-actions"><button class="message-btn" data-message-id="${record.id}" ${record.phone ? "" : "disabled"}>Avisar</button><button class="view-btn" data-id="${record.id}">Ver</button><button class="delete-btn" data-delete-id="${record.id}">Apagar</button></div>
     </article>`).join("") : `<div class="empty-state"><span>◎</span><strong>Nenhum cadastro encontrado</strong><p>Os novos pacientes aparecerão aqui.</p></div>`;
@@ -104,7 +96,7 @@ function showRecord(id) {
     ["Endereço", record.address]
   ];
   $("#recordDetail").innerHTML = `
-    <div class="detail-header"><p class="eyebrow">Agendamento</p><h2>${escapeHtml(record.patientName)}</h2><p class="muted">Enviado por ${escapeHtml(record.attendant)} em ${formatDate(record.createdAt)}</p></div>
+    <div class="detail-header"><p class="eyebrow">Agendamento</p><h2>${escapeHtml(record.patientName)}</h2><p class="muted">Solicitado em ${formatDate(record.createdAt)}</p></div>
     <div class="detail-grid">${fields.map(([label, value]) => `<div class="detail-item ${String(value || "").length > 55 ? "wide" : ""}"><small>${label}</small><strong>${escapeHtml(value || "—")}</strong></div>`).join("")}</div>`;
   $("#recordDialog").showModal();
 }
@@ -149,11 +141,9 @@ $("#patientForm").addEventListener("submit", event => {
 });
 
 $$(".nav-item").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
-$("#newRecordBtn").addEventListener("click", () => switchView("form"));
 $("#logoutBtn").addEventListener("click", logout);
 $("#mobileLogout").addEventListener("click", logout);
 $("#searchRecords").addEventListener("input", renderRecords);
-$("#filterAttendant").addEventListener("change", renderRecords);
 $("#recordsList").addEventListener("click", event => {
   const button = event.target.closest(".view-btn");
   if (button) showRecord(button.dataset.id);
