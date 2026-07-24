@@ -1,16 +1,20 @@
-const STORAGE_KEY = "cavi_optometria_records_v1";
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
+const SUPABASE_URL = "https://yspkgwxkwuqovqukhdbk.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzcGtnd3hrd3Vxb3ZxdWtoZGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDM3MzAsImV4cCI6MjEwMDQ3OTczMH0.RIaz3q1INmhH93oEMErRm_r9nKpWw8cJhet8pkZ7eUc";
+const database = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
 
 const state = {
   user: localStorage.getItem("cavi_user") || "",
-  records: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
+  admin: false,
+  records: [],
   view: "form",
-  agendaFilter: "all"
+  agendaFilter: "all",
+  realtimeChannel: null
 };
 
 function isAdmin() {
-  return state.user.trim().toLocaleLowerCase("pt-BR") === "cavi";
+  return state.admin;
 }
 
 function escapeHtml(value = "") {
@@ -27,11 +31,12 @@ function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2800);
+  setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function enterApp(name) {
+function enterApp(name, admin = false) {
   state.user = name.trim();
+  state.admin = admin;
   localStorage.setItem("cavi_user", state.user);
   $("#loginView").classList.add("hidden");
   $("#appView").classList.remove("hidden");
@@ -39,17 +44,29 @@ function enterApp(name) {
   $("#attendantName").textContent = state.user;
   $("#userInitial").textContent = state.user.charAt(0).toUpperCase();
   $("#userRole").textContent = isAdmin() ? "Administrador" : "Cliente";
-  $$(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin()));
-  $$(".client-only").forEach(el => el.classList.toggle("hidden", isAdmin()));
+  $$(".admin-only").forEach(element => element.classList.toggle("hidden", !isAdmin()));
+  $$(".client-only").forEach(element => element.classList.toggle("hidden", isAdmin()));
   switchView(isAdmin() ? "records" : "form");
+  if (isAdmin()) {
+    subscribeToAppointments();
+    refreshRecords();
+  }
 }
 
-function logout() {
+async function logout() {
+  if (isAdmin()) await database.auth.signOut();
+  if (state.realtimeChannel) {
+    await database.removeChannel(state.realtimeChannel);
+    state.realtimeChannel = null;
+  }
   localStorage.removeItem("cavi_user");
   state.user = "";
+  state.admin = false;
+  state.records = [];
   $("#appView").classList.add("hidden");
   $("#loginView").classList.remove("hidden");
-  $("#userName").value = "";
+  $("#loginForm").reset();
+  toggleAdminCredentials();
   $("#userName").focus();
 }
 
@@ -58,18 +75,46 @@ function switchView(view) {
   state.view = view;
   $("#formView").classList.toggle("hidden", view !== "form");
   $("#recordsView").classList.toggle("hidden", view !== "records");
-  $$(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+  $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
   if (view === "records") renderRecords();
 }
 
-function saveRecords() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+function mapRecord(record) {
+  return {
+    id: record.id,
+    patientName: record.patient_name,
+    phone: record.phone,
+    visitDate: record.visit_date,
+    visitTime: String(record.visit_time || "").slice(0, 5),
+    address: record.address,
+    attendant: record.attendant,
+    createdAt: record.created_at
+  };
 }
 
-function refreshRecords(showMessage = false) {
-  state.records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  if (isAdmin() && state.view === "records") renderRecords();
+async function refreshRecords(showMessage = false) {
+  if (!isAdmin()) return;
+  const { data, error } = await database
+    .from("appointments")
+    .select("*")
+    .order("visit_date", { ascending: true })
+    .order("visit_time", { ascending: true });
+
+  if (error) return showToast("Não foi possível carregar a agenda.");
+  state.records = data.map(mapRecord);
+  if (state.view === "records") renderRecords();
   if (showMessage) showToast("Agenda atualizada.");
+}
+
+function subscribeToAppointments() {
+  if (state.realtimeChannel) return;
+  state.realtimeChannel = database
+    .channel("cavi-appointments")
+    .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, payload => {
+      refreshRecords();
+      if (payload.eventType === "INSERT") showToast("Novo agendamento recebido!");
+    })
+    .subscribe();
 }
 
 function renderRecords() {
@@ -88,7 +133,7 @@ function renderRecords() {
       (state.agendaFilter === "today" && record.visitDate === today) ||
       (state.agendaFilter === "upcoming" && record.visitDate >= today);
     return matchesSearch && matchesDate && matchesQuickFilter;
-  }).sort((a, b) => `${a.visitDate}T${a.visitTime}`.localeCompare(`${b.visitDate}T${b.visitTime}`));
+  });
 
   $("#filterSummary").innerHTML = selectedDate
     ? `<strong>${filtered.length}</strong> agendamento${filtered.length === 1 ? "" : "s"} em ${formatDate(selectedDate)}`
@@ -99,7 +144,7 @@ function renderRecords() {
       <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.phone || "Sem telefone")}</small></div></div>
       <div><strong>${formatDate(record.visitDate)} às ${escapeHtml(record.visitTime || "—")}</strong><small>Data da visita</small></div>
       <div class="record-actions"><button class="message-btn" data-message-id="${record.id}" ${record.phone ? "" : "disabled"}>Avisar</button><button class="view-btn" data-id="${record.id}">Ver</button><button class="delete-btn" data-delete-id="${record.id}">Apagar</button></div>
-    </article>`).join("") : `<div class="empty-state"><span>◎</span><strong>Nenhum cadastro encontrado</strong><p>Os novos pacientes aparecerão aqui.</p></div>`;
+    </article>`).join("") : `<div class="empty-state"><span>◉</span><strong>Nenhum cadastro encontrado</strong><p>Os novos pacientes aparecerão aqui.</p></div>`;
 }
 
 function showRecord(id) {
@@ -127,32 +172,63 @@ function sendReminder(id) {
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
 }
 
-function deleteRecord(id) {
+async function deleteRecord(id) {
   const record = state.records.find(item => item.id === id);
   if (!record || !confirm(`Apagar o agendamento de ${record.patientName}?`)) return;
+  const { error } = await database.from("appointments").delete().eq("id", id);
+  if (error) return showToast("Não foi possível apagar o agendamento.");
   state.records = state.records.filter(item => item.id !== id);
-  saveRecords();
   renderRecords();
   showToast("Agendamento apagado.");
 }
 
-$("#loginForm").addEventListener("submit", event => {
+function toggleAdminCredentials() {
+  const admin = $("#userName").value.trim().toLocaleLowerCase("pt-BR") === "cavi";
+  $("#adminCredentials").classList.toggle("hidden", !admin);
+  $("#adminEmail").required = admin;
+  $("#adminPassword").required = admin;
+}
+
+$("#userName").addEventListener("input", toggleAdminCredentials);
+$("#loginForm").addEventListener("submit", async event => {
   event.preventDefault();
   const name = $("#userName").value.trim();
-  if (name) enterApp(name);
+  if (!name) return;
+
+  if (name.toLocaleLowerCase("pt-BR") === "cavi") {
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    const { error } = await database.auth.signInWithPassword({
+      email: $("#adminEmail").value.trim(),
+      password: $("#adminPassword").value
+    });
+    submitButton.disabled = false;
+    if (error) return showToast("E-mail ou senha da conta Cavi inválidos.");
+    enterApp("Cavi", true);
+    return;
+  }
+  enterApp(name, false);
 });
 
-$("#patientForm").addEventListener("submit", event => {
+$("#patientForm").addEventListener("submit", async event => {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-  state.records.unshift({
-    ...data,
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    attendant: state.user,
-    createdAt: new Date().toISOString()
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const data = Object.fromEntries(new FormData(form).entries());
+  submitButton.disabled = true;
+
+  const { error } = await database.from("appointments").insert({
+    patient_name: data.patientName,
+    phone: data.phone,
+    visit_date: data.visitDate,
+    visit_time: data.visitTime,
+    address: data.address,
+    attendant: state.user
   });
-  saveRecords();
-  event.currentTarget.reset();
+
+  submitButton.disabled = false;
+  if (error) return showToast("Não foi possível enviar. Tente novamente.");
+  form.reset();
   showToast("Agendamento enviado com sucesso!");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
@@ -180,8 +256,8 @@ $("#clearDateFilter").addEventListener("click", () => {
   renderRecords();
 });
 $("#recordsList").addEventListener("click", event => {
-  const button = event.target.closest(".view-btn");
-  if (button) showRecord(button.dataset.id);
+  const viewButton = event.target.closest(".view-btn");
+  if (viewButton) showRecord(viewButton.dataset.id);
   const messageButton = event.target.closest(".message-btn");
   if (messageButton) sendReminder(messageButton.dataset.messageId);
   const deleteButton = event.target.closest(".delete-btn");
@@ -192,11 +268,13 @@ $("#recordDialog").addEventListener("click", event => {
   if (event.target === $("#recordDialog")) $("#recordDialog").close();
 });
 
-if (state.user) enterApp(state.user);
+async function restoreSession() {
+  const { data: { session } } = await database.auth.getSession();
+  if (session) {
+    enterApp("Cavi", true);
+  } else if (state.user && state.user.toLocaleLowerCase("pt-BR") !== "cavi") {
+    enterApp(state.user, false);
+  }
+}
 
-window.addEventListener("storage", event => {
-  if (event.key === STORAGE_KEY) refreshRecords();
-});
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refreshRecords();
-});
+restoreSession();

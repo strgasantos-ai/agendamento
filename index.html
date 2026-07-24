@@ -51,8 +51,20 @@
           <span aria-hidden="true">◯</span>
           <input id="userName" name="userName" autocomplete="name" placeholder="Ex.: Ana Carolina" required maxlength="60">
         </div>
+        <div id="adminCredentials" class="hidden">
+          <label for="adminEmail">E-mail administrativo</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">@</span>
+            <input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail da conta Cavi">
+          </div>
+          <label for="adminPassword">Senha</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">●</span>
+            <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta Cavi">
+          </div>
+        </div>
         <button type="submit" class="primary-btn">Entrar <span>→</span></button>
-        <p class="privacy">Seus dados ficam armazenados com segurança neste dispositivo.</p>
+        <p class="privacy">Seus dados são enviados com segurança para a agenda da Cavi.</p>
       </form>
     </section>
   </main>
@@ -141,6 +153,7 @@
     <button class="dialog-close" aria-label="Fechar">×</button>
     <div id="recordDetail"></div>
   </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
