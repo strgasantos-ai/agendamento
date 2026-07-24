@@ -29,9 +29,9 @@
     <section class="login-panel">
       <form id="loginForm" class="login-card">
         <div class="mobile-logo"><span class="brand-mark"><span class="eye"></span></span> Cavi</div>
-        <p class="eyebrow">Bem-vindo de volta</p>
-        <h2>Quem está atendendo?</h2>
-        <p class="muted">Digite seu nome para acessar o espaço de trabalho.</p>
+        <p class="eyebrow">Bem-vindo</p>
+        <h2>Vamos agendar?</h2>
+        <p class="muted">Digite seu nome para preencher os dados da visita.</p>
         <label for="userName">Seu nome</label>
         <div class="input-wrap">
           <span aria-hidden="true">◯</span>
@@ -71,73 +71,40 @@
       <section id="formView">
         <div class="page-heading">
           <div>
-            <p class="eyebrow">Ficha clínica</p>
-            <h2>Novo cadastro</h2>
-            <p class="muted">Preencha os dados do paciente e as informações da avaliação.</p>
+            <p class="eyebrow">Agendamento</p>
+            <h2>Marque sua visita</h2>
+            <p class="muted">Preencha os dados abaixo para solicitar seu atendimento.</p>
           </div>
           <div class="attendant-badge">Atendente: <strong id="attendantName"></strong></div>
         </div>
 
         <form id="patientForm">
           <section class="form-section">
-            <div class="section-title"><span>01</span><div><h3>Dados do paciente</h3><p>Informações pessoais e de contato</p></div></div>
-            <div class="form-grid three">
-              <label class="span-2">Nome completo<input name="patientName" placeholder="Nome do paciente" required></label>
-              <label>Data de nascimento<input name="birthDate" type="date" required></label>
-              <label>Telefone<input name="phone" inputmode="tel" placeholder="(00) 00000-0000" required></label>
-              <label>CPF<input name="cpf" inputmode="numeric" placeholder="000.000.000-00"></label>
-              <label>Profissão<input name="profession" placeholder="Profissão"></label>
-              <label class="span-3">Endereço<input name="address" placeholder="Rua, número, bairro e cidade"></label>
-            </div>
-          </section>
-
-          <section class="form-section">
-            <div class="section-title"><span>02</span><div><h3>Histórico e queixa</h3><p>O que trouxe o paciente até aqui?</p></div></div>
+            <div class="section-title"><span>01</span><div><h3>Dados da visita</h3><p>Informe quando e onde você deseja ser atendido</p></div></div>
             <div class="form-grid">
-              <label class="span-2">Queixa principal<textarea name="complaint" rows="3" placeholder="Descreva a principal dificuldade visual..." required></textarea></label>
-              <label>Usa óculos atualmente?
-                <select name="wearsGlasses"><option>Não</option><option>Sim</option></select>
-              </label>
-              <label>Última consulta<input name="lastVisit" type="date"></label>
-              <label class="span-2">Histórico de saúde e observações<textarea name="history" rows="3" placeholder="Doenças, medicamentos, alergias, histórico familiar..."></textarea></label>
+              <label class="span-2">Nome completo<input name="patientName" placeholder="Digite seu nome" required></label>
+              <label>Data da visita<input name="visitDate" type="date" required></label>
+              <label>Horário<input name="visitTime" type="time" required></label>
+              <label class="span-2">Endereço<input name="address" placeholder="Rua, número, bairro e cidade" required></label>
             </div>
-          </section>
-
-          <section class="form-section">
-            <div class="section-title"><span>03</span><div><h3>Avaliação optométrica</h3><p>Registre os resultados encontrados</p></div></div>
-            <div class="eye-table">
-              <div class="table-head"><span>Olho</span><span>Esférico</span><span>Cilíndrico</span><span>Eixo</span><span>Adição</span></div>
-              <div class="eye-row"><strong>OD <small>Direito</small></strong><input name="odSph" placeholder="+0,00"><input name="odCyl" placeholder="-0,00"><input name="odAxis" placeholder="0°"><input name="odAdd" placeholder="+0,00"></div>
-              <div class="eye-row"><strong>OE <small>Esquerdo</small></strong><input name="oeSph" placeholder="+0,00"><input name="oeCyl" placeholder="-0,00"><input name="oeAxis" placeholder="0°"><input name="oeAdd" placeholder="+0,00"></div>
-            </div>
-            <div class="form-grid compact">
-              <label>Acuidade visual OD<input name="odAcuity" placeholder="Ex.: 20/20"></label>
-              <label>Acuidade visual OE<input name="oeAcuity" placeholder="Ex.: 20/20"></label>
-              <label>Distância pupilar<input name="pd" placeholder="Ex.: 62 mm"></label>
-            </div>
-          </section>
-
-          <section class="form-section">
-            <div class="section-title"><span>04</span><div><h3>Conduta</h3><p>Orientações e próximos passos</p></div></div>
-            <label>Conduta e observações finais<textarea name="conduct" rows="4" placeholder="Prescrição, orientações, encaminhamentos e retorno..."></textarea></label>
           </section>
 
           <div class="form-actions">
-            <button type="reset" class="secondary-btn">Limpar ficha</button>
-            <button type="submit" class="primary-btn">Salvar cadastro <span>✓</span></button>
+            <button type="reset" class="secondary-btn">Limpar</button>
+            <button type="submit" class="primary-btn">Enviar agendamento <span>✓</span></button>
           </div>
         </form>
       </section>
 
       <section id="recordsView" class="hidden">
         <div class="page-heading records-heading">
-          <div><p class="eyebrow">Visão geral</p><h2>Cadastros da clínica</h2><p class="muted">Consulte todos os pacientes cadastrados pela equipe.</p></div>
+          <div><p class="eyebrow">Visão geral</p><h2>Agendamentos</h2><p class="muted">Consulte todas as solicitações enviadas pelos clientes.</p></div>
           <button id="newRecordBtn" class="primary-btn">＋ Novo cadastro</button>
         </div>
         <div class="stats">
-          <article><span class="stat-icon">◎</span><div><small>Total de pacientes</small><strong id="totalRecords">0</strong></div></article>
-          <article><span class="stat-icon">↗</span><div><small>Cadastros hoje</small><strong id="todayRecords">0</strong></div></article>
-          <article><span class="stat-icon">♙</span><div><small>Atendentes</small><strong id="totalAttendants">0</strong></div></article>
+          <article><span class="stat-icon">◎</span><div><small>Total de agendamentos</small><strong id="totalRecords">0</strong></div></article>
+          <article><span class="stat-icon">↗</span><div><small>Solicitações hoje</small><strong id="todayRecords">0</strong></div></article>
+          <article><span class="stat-icon">♙</span><div><small>Clientes</small><strong id="totalAttendants">0</strong></div></article>
         </div>
         <div class="records-card">
           <div class="records-toolbar">

@@ -80,15 +80,15 @@ function renderRecords() {
   $("#filterAttendant").value = currentFilter;
 
   const filtered = state.records.filter(record => {
-    const matchesText = !search || `${record.patientName} ${record.attendant} ${record.phone}`.toLocaleLowerCase("pt-BR").includes(search);
+    const matchesText = !search || `${record.patientName} ${record.attendant} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
     return matchesText && (!attendant || record.attendant === attendant);
   });
 
   $("#recordsList").innerHTML = filtered.length ? filtered.map(record => `
     <article class="record-row">
-      <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.phone || "Sem telefone")}</small></div></div>
+      <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.address || "Sem endereço")}</small></div></div>
       <div><strong>${escapeHtml(record.attendant)}</strong><small>Atendente</small></div>
-      <div><strong>${formatDate(record.createdAt)}</strong><small>Data do cadastro</small></div>
+      <div><strong>${formatDate(record.visitDate)} às ${escapeHtml(record.visitTime || "—")}</strong><small>Data da visita</small></div>
       <button class="view-btn" data-id="${record.id}">Ver ficha</button>
     </article>`).join("") : `<div class="empty-state"><span>◎</span><strong>Nenhum cadastro encontrado</strong><p>Os novos pacientes aparecerão aqui.</p></div>`;
 }
@@ -97,17 +97,13 @@ function showRecord(id) {
   const record = state.records.find(item => item.id === id);
   if (!record) return;
   const fields = [
-    ["Telefone", record.phone], ["Nascimento", formatDate(record.birthDate)],
-    ["CPF", record.cpf], ["Profissão", record.profession], ["Endereço", record.address],
-    ["Queixa principal", record.complaint], ["Usa óculos", record.wearsGlasses],
-    ["Última consulta", formatDate(record.lastVisit)], ["Histórico", record.history],
-    ["OD — grau", `${record.odSph || "—"} / ${record.odCyl || "—"} / ${record.odAxis || "—"} / Ad. ${record.odAdd || "—"}`],
-    ["OE — grau", `${record.oeSph || "—"} / ${record.oeCyl || "—"} / ${record.oeAxis || "—"} / Ad. ${record.oeAdd || "—"}`],
-    ["Acuidade / DP", `OD ${record.odAcuity || "—"} · OE ${record.oeAcuity || "—"} · DP ${record.pd || "—"}`],
-    ["Conduta", record.conduct]
+    ["Nome", record.patientName],
+    ["Data da visita", formatDate(record.visitDate)],
+    ["Horário", record.visitTime],
+    ["Endereço", record.address]
   ];
   $("#recordDetail").innerHTML = `
-    <div class="detail-header"><p class="eyebrow">Ficha do paciente</p><h2>${escapeHtml(record.patientName)}</h2><p class="muted">Cadastrado por ${escapeHtml(record.attendant)} em ${formatDate(record.createdAt)}</p></div>
+    <div class="detail-header"><p class="eyebrow">Agendamento</p><h2>${escapeHtml(record.patientName)}</h2><p class="muted">Enviado por ${escapeHtml(record.attendant)} em ${formatDate(record.createdAt)}</p></div>
     <div class="detail-grid">${fields.map(([label, value]) => `<div class="detail-item ${String(value || "").length > 55 ? "wide" : ""}"><small>${label}</small><strong>${escapeHtml(value || "—")}</strong></div>`).join("")}</div>`;
   $("#recordDialog").showModal();
 }
@@ -129,7 +125,7 @@ $("#patientForm").addEventListener("submit", event => {
   });
   saveRecords();
   event.currentTarget.reset();
-  showToast("Cadastro salvo com sucesso!");
+  showToast("Agendamento enviado com sucesso!");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
