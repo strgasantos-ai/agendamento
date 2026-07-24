@@ -106,7 +106,7 @@ function sendReminder(id) {
   if (!record?.phone) return showToast("Este agendamento não possui telefone.");
   const digits = record.phone.replace(/\D/g, "");
   const phone = digits.startsWith("55") ? digits : `55${digits}`;
-  const message = `Olá, ${record.patientName}! Passando para lembrar seu agendamento na Cavi Optometria hoje, ${formatDate(record.visitDate)}, às ${record.visitTime}. Endereço informado: ${record.address}. Esperamos você!`;
+  const message = `Olá, ${record.patientName}! Passando para lembrar seu agendamento no dia ${formatDate(record.visitDate)}, às ${record.visitTime}. Endereço: ${record.address}. Esperamos você!`;
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
 }
 
