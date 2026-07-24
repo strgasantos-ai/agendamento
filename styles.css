@@ -5,3 +5,5 @@
 @media(max-width:520px){.record-row{grid-template-columns:1fr}.record-actions{margin-left:52px;flex-wrap:wrap}}
 .record-row{grid-template-columns:2fr 1.2fr auto}
 @media(max-width:800px){.record-row{grid-template-columns:1fr}.record-row>div:nth-child(2),.record-row>div:nth-child(3){display:flex}.record-row>div:nth-child(2){display:block;margin-left:52px}.record-actions{margin-left:52px}}
+.optometrist-info{max-width:610px;margin-top:28px;padding:20px 22px;border-left:3px solid var(--accent);background:rgba(255,255,255,.06);border-radius:0 12px 12px 0}.optometrist-info h2{font:700 1.05rem Manrope;margin:0 0 8px;color:#fff}.optometrist-info p{margin:0;color:#bad2ce;font-size:.84rem;line-height:1.65}.mobile-info{display:none}
+@media(max-width:800px){.mobile-info{display:block;margin:-25px 0 30px;padding:13px 15px;background:#f0f6f4;border-radius:10px;color:var(--green)}.mobile-info summary{font-weight:700;cursor:pointer}.mobile-info p{font-size:.78rem;line-height:1.55;color:var(--muted);margin:10px 0 0}}
