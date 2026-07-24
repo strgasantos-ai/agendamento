@@ -80,16 +80,16 @@ function renderRecords() {
   $("#filterAttendant").value = currentFilter;
 
   const filtered = state.records.filter(record => {
-    const matchesText = !search || `${record.patientName} ${record.attendant} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
+    const matchesText = !search || `${record.patientName} ${record.phone || ""} ${record.attendant} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
     return matchesText && (!attendant || record.attendant === attendant);
   });
 
   $("#recordsList").innerHTML = filtered.length ? filtered.map(record => `
     <article class="record-row">
-      <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.address || "Sem endereço")}</small></div></div>
+      <div class="patient-cell"><span class="patient-avatar">${escapeHtml(record.patientName.charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(record.patientName)}</strong><small>${escapeHtml(record.phone || "Sem telefone")}</small></div></div>
       <div><strong>${escapeHtml(record.attendant)}</strong><small>Atendente</small></div>
       <div><strong>${formatDate(record.visitDate)} às ${escapeHtml(record.visitTime || "—")}</strong><small>Data da visita</small></div>
-      <button class="view-btn" data-id="${record.id}">Ver ficha</button>
+      <div class="record-actions"><button class="message-btn" data-message-id="${record.id}" ${record.phone ? "" : "disabled"}>Avisar</button><button class="view-btn" data-id="${record.id}">Ver</button><button class="delete-btn" data-delete-id="${record.id}">Apagar</button></div>
     </article>`).join("") : `<div class="empty-state"><span>◎</span><strong>Nenhum cadastro encontrado</strong><p>Os novos pacientes aparecerão aqui.</p></div>`;
 }
 
@@ -98,6 +98,7 @@ function showRecord(id) {
   if (!record) return;
   const fields = [
     ["Nome", record.patientName],
+    ["WhatsApp", record.phone],
     ["Data da visita", formatDate(record.visitDate)],
     ["Horário", record.visitTime],
     ["Endereço", record.address]
@@ -106,6 +107,24 @@ function showRecord(id) {
     <div class="detail-header"><p class="eyebrow">Agendamento</p><h2>${escapeHtml(record.patientName)}</h2><p class="muted">Enviado por ${escapeHtml(record.attendant)} em ${formatDate(record.createdAt)}</p></div>
     <div class="detail-grid">${fields.map(([label, value]) => `<div class="detail-item ${String(value || "").length > 55 ? "wide" : ""}"><small>${label}</small><strong>${escapeHtml(value || "—")}</strong></div>`).join("")}</div>`;
   $("#recordDialog").showModal();
+}
+
+function sendReminder(id) {
+  const record = state.records.find(item => item.id === id);
+  if (!record?.phone) return showToast("Este agendamento não possui telefone.");
+  const digits = record.phone.replace(/\D/g, "");
+  const phone = digits.startsWith("55") ? digits : `55${digits}`;
+  const message = `Olá, ${record.patientName}! Passando para lembrar seu agendamento na Cavi Optometria hoje, ${formatDate(record.visitDate)}, às ${record.visitTime}. Endereço informado: ${record.address}. Esperamos você!`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+}
+
+function deleteRecord(id) {
+  const record = state.records.find(item => item.id === id);
+  if (!record || !confirm(`Apagar o agendamento de ${record.patientName}?`)) return;
+  state.records = state.records.filter(item => item.id !== id);
+  saveRecords();
+  renderRecords();
+  showToast("Agendamento apagado.");
 }
 
 $("#loginForm").addEventListener("submit", event => {
@@ -138,6 +157,10 @@ $("#filterAttendant").addEventListener("change", renderRecords);
 $("#recordsList").addEventListener("click", event => {
   const button = event.target.closest(".view-btn");
   if (button) showRecord(button.dataset.id);
+  const messageButton = event.target.closest(".message-btn");
+  if (messageButton) sendReminder(messageButton.dataset.messageId);
+  const deleteButton = event.target.closest(".delete-btn");
+  if (deleteButton) deleteRecord(deleteButton.dataset.deleteId);
 });
 $(".dialog-close").addEventListener("click", () => $("#recordDialog").close());
 $("#recordDialog").addEventListener("click", event => {

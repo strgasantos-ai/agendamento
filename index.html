@@ -82,7 +82,8 @@
           <section class="form-section">
             <div class="section-title"><span>01</span><div><h3>Dados da visita</h3><p>Informe quando e onde você deseja ser atendido</p></div></div>
             <div class="form-grid">
-              <label class="span-2">Nome completo<input name="patientName" placeholder="Digite seu nome" required></label>
+              <label>Nome completo<input name="patientName" placeholder="Digite seu nome" required></label>
+              <label>WhatsApp<input name="phone" type="tel" inputmode="tel" placeholder="(00) 00000-0000" required></label>
               <label>Data da visita<input name="visitDate" type="date" required></label>
               <label>Horário<input name="visitTime" type="time" required></label>
               <label class="span-2">Endereço<input name="address" placeholder="Rua, número, bairro e cidade" required></label>
@@ -108,7 +109,7 @@
         </div>
         <div class="records-card">
           <div class="records-toolbar">
-            <div class="search-box"><span>⌕</span><input id="searchRecords" placeholder="Buscar por paciente ou atendente..."></div>
+            <div class="search-box"><span>⌕</span><input id="searchRecords" placeholder="Buscar por cliente, telefone ou endereço..."></div>
             <select id="filterAttendant"><option value="">Todos os atendentes</option></select>
           </div>
           <div id="recordsList" class="records-list"></div>
