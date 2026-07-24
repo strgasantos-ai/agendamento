@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#073c3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agendamentos">
+  <title>Cavi Optometria</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="loginView" class="login-page">
+    <section class="login-brand">
+      <div class="brand-mark large" aria-hidden="true">
+        <span class="eye"></span>
+      </div>
+      <div>
+        <p class="eyebrow">Clínica de optometria</p>
+        <h1>Visão clara.<br><em>Cuidado próximo.</em></h1>
+        <p class="brand-copy">Um espaço simples e acolhedor para organizar cada atendimento e cuidar do que realmente importa.</p>
+        <div class="optometrist-info">
+          <h2>O que faz um Optometrista?</h2>
+          <p>O optometrista é o profissional capacitado para realizar a avaliação da saúde visual e medir o grau dos olhos por meio de exames não invasivos. Seu trabalho inclui identificar alterações na visão, avaliar a necessidade de correção visual e indicar a prescrição adequada de óculos ou lentes de contato quando necessário.</p>
+        </div>
+      </div>
+      <div class="brand-note"><span>✦</span> Atendimento organizado, cuidado humanizado.</div>
+    </section>
+
+    <section class="login-panel">
+      <form id="loginForm" class="login-card">
+        <div class="mobile-logo"><span class="brand-mark"><span class="eye"></span></span> Cavi</div>
+        <details class="mobile-info">
+          <summary>O que faz um Optometrista?</summary>
+          <p>O optometrista realiza a avaliação da saúde visual e mede o grau dos olhos por meio de exames não invasivos. Também identifica alterações na visão e avalia a necessidade de óculos ou lentes de contato.</p>
+        </details>
+        <p class="eyebrow">Bem-vindo</p>
+        <h2>Vamos agendar?</h2>
+        <p class="muted">Digite seu nome para preencher os dados da visita.</p>
+        <label for="userName">Seu nome</label>
+        <div class="input-wrap">
+          <span aria-hidden="true">◯</span>
+          <input id="userName" name="userName" autocomplete="name" placeholder="Ex.: Ana Carolina" required maxlength="60">
+        </div>
+        <button type="submit" class="primary-btn">Entrar <span>→</span></button>
+        <p class="privacy">Seus dados ficam armazenados com segurança neste dispositivo.</p>
+      </form>
+    </section>
+  </main>
+
+  <div id="appView" class="app-view hidden">
+    <aside class="sidebar">
+      <a class="logo" href="#" aria-label="Cavi Optometria">
+        <span class="brand-mark"><span class="eye"></span></span>
+        <span><strong>Cavi</strong><small>Optometria</small></span>
+      </a>
+      <nav id="navMenu">
+        <button class="nav-item client-only active" data-view="form"><span>＋</span> Agendar visita</button>
+        <button class="nav-item admin-only" data-view="records"><span>▤</span> Cadastros</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip">
+          <span id="userInitial" class="avatar">C</span>
+          <div><strong id="sidebarName">Cavi</strong><small id="userRole">Administrador</small></div>
+        </div>
+        <button id="logoutBtn" class="logout-btn" title="Sair">↪</button>
+      </div>
+    </aside>
+
+    <header class="mobile-header">
+      <a class="logo" href="#"><span class="brand-mark"><span class="eye"></span></span><strong>Cavi</strong></a>
+      <button id="mobileLogout" class="text-btn">Sair</button>
+    </header>
+
+    <main class="workspace">
+      <section id="formView">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Agendamento</p>
+            <h2>Marque sua visita</h2>
+            <p class="muted">Preencha os dados abaixo para solicitar seu atendimento.</p>
+          </div>
+          <div class="attendant-badge">Cliente: <strong id="attendantName"></strong></div>
+        </div>
+
+        <form id="patientForm">
+          <section class="form-section">
+            <div class="section-title"><span>01</span><div><h3>Dados da visita</h3><p>Informe quando e onde você deseja ser atendido</p></div></div>
+            <div class="form-grid">
+              <label>Nome completo<input name="patientName" placeholder="Digite seu nome" required></label>
+              <label>WhatsApp<input name="phone" type="tel" inputmode="tel" placeholder="(00) 00000-0000" required></label>
+              <label>Data da visita<input name="visitDate" type="date" required></label>
+              <label>Horário<input name="visitTime" type="time" required></label>
+              <label class="span-2">Endereço<input name="address" placeholder="Rua, número, bairro e cidade" required></label>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button type="reset" class="secondary-btn">Limpar</button>
+            <button type="submit" class="primary-btn">Enviar agendamento <span>✓</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="recordsView" class="hidden">
+        <div class="page-heading records-heading">
+          <div><p class="eyebrow">Visão geral</p><h2>Agendamentos</h2><p class="muted">Consulte todas as solicitações enviadas pelos clientes.</p></div>
+          <button id="refreshRecordsBtn" class="primary-btn">↻ Atualizar agenda</button>
+        </div>
+        <div class="stats">
+          <button class="stat-card active" data-agenda-filter="all"><span class="stat-icon">◎</span><div><small>Total de agendamentos</small><strong id="totalRecords">0</strong></div></button>
+          <button class="stat-card" data-agenda-filter="today"><span class="stat-icon">↗</span><div><small>Agendamentos de hoje</small><strong id="todayRecords">0</strong></div></button>
+          <button class="stat-card" data-agenda-filter="upcoming"><span class="stat-icon">♙</span><div><small>Próximas visitas</small><strong id="totalAttendants">0</strong></div></button>
+        </div>
+        <div class="records-card">
+          <div class="records-toolbar">
+            <div class="search-box"><span>⌕</span><input id="searchRecords" placeholder="Buscar por cliente, telefone ou endereço..."></div>
+            <div class="date-filter">
+              <label for="filterDate">Dia</label>
+              <input id="filterDate" type="date">
+              <button id="clearDateFilter" type="button">Todos</button>
+            </div>
+          </div>
+          <div id="filterSummary" class="filter-summary"></div>
+          <div id="recordsList" class="records-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="recordDialog">
+    <button class="dialog-close" aria-label="Fechar">×</button>
+    <div id="recordDetail"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
