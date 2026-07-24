@@ -5,7 +5,8 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const state = {
   user: sessionStorage.getItem("cavi_user") || "",
   records: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
-  view: "form"
+  view: "form",
+  agendaFilter: "all"
 };
 
 function isAdmin() {
@@ -71,17 +72,21 @@ function renderRecords() {
   const today = new Date().toISOString().slice(0, 10);
 
   $("#totalRecords").textContent = state.records.length;
-  $("#todayRecords").textContent = state.records.filter(record => record.createdAt.slice(0, 10) === today).length;
+  $("#todayRecords").textContent = state.records.filter(record => record.visitDate === today).length;
   $("#totalAttendants").textContent = state.records.filter(record => record.visitDate >= today).length;
 
   const filtered = state.records.filter(record => {
     const matchesSearch = !search || `${record.patientName} ${record.phone || ""} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
-    return matchesSearch && (!selectedDate || record.visitDate === selectedDate);
+    const matchesDate = !selectedDate || record.visitDate === selectedDate;
+    const matchesQuickFilter = state.agendaFilter === "all" ||
+      (state.agendaFilter === "today" && record.visitDate === today) ||
+      (state.agendaFilter === "upcoming" && record.visitDate >= today);
+    return matchesSearch && matchesDate && matchesQuickFilter;
   }).sort((a, b) => `${a.visitDate}T${a.visitTime}`.localeCompare(`${b.visitDate}T${b.visitTime}`));
 
   $("#filterSummary").innerHTML = selectedDate
     ? `<strong>${filtered.length}</strong> agendamento${filtered.length === 1 ? "" : "s"} em ${formatDate(selectedDate)}`
-    : `<strong>${filtered.length}</strong> agendamento${filtered.length === 1 ? "" : "s"} no total`;
+    : `<strong>${filtered.length}</strong> ${state.agendaFilter === "today" ? "agendamento(s) de hoje" : state.agendaFilter === "upcoming" ? "próxima(s) visita(s)" : "agendamento(s) no total"}`;
 
   $("#recordsList").innerHTML = filtered.length ? filtered.map(record => `
     <article class="record-row">
@@ -150,9 +155,21 @@ $$(".nav-item").forEach(button => button.addEventListener("click", () => switchV
 $("#logoutBtn").addEventListener("click", logout);
 $("#mobileLogout").addEventListener("click", logout);
 $("#searchRecords").addEventListener("input", renderRecords);
-$("#filterDate").addEventListener("change", renderRecords);
+$$(".stat-card").forEach(card => card.addEventListener("click", () => {
+  state.agendaFilter = card.dataset.agendaFilter;
+  $("#filterDate").value = "";
+  $$(".stat-card").forEach(item => item.classList.toggle("active", item === card));
+  renderRecords();
+}));
+$("#filterDate").addEventListener("change", () => {
+  state.agendaFilter = "all";
+  $$(".stat-card").forEach(item => item.classList.toggle("active", item.dataset.agendaFilter === "all"));
+  renderRecords();
+});
 $("#clearDateFilter").addEventListener("click", () => {
   $("#filterDate").value = "";
+  state.agendaFilter = "all";
+  $$(".stat-card").forEach(item => item.classList.toggle("active", item.dataset.agendaFilter === "all"));
   renderRecords();
 });
 $("#recordsList").addEventListener("click", event => {
