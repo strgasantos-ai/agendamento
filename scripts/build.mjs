@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-const html = await readFile("public/index.html", "utf8");
-const css = await readFile("public/styles.css", "utf8");
-const js = await readFile("public/app.js", "utf8");
+const html = await readFile("index.html", "utf8");
+const css = await readFile("styles.css", "utf8");
+const js = await readFile("app.js", "utf8");
 const hosting = await readFile(".openai/hosting.json", "utf8");
 
 await mkdir("dist/server", { recursive: true });
