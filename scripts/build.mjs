@@ -26,7 +26,12 @@ const files = {
 export default {
   async fetch(request) {
     const path = new URL(request.url).pathname;
-    const file = files[path];
+    const file = files[path] ?? (
+      request.method === "GET" &&
+      !path.split("/").at(-1).includes(".")
+        ? files["/index.html"]
+        : undefined
+    );
     if (!file) return new Response("Página não encontrada", { status: 404 });
     const body = file[2] ? Uint8Array.from(atob(file[0]), character => character.charCodeAt(0)) : file[0];
     return new Response(body, {

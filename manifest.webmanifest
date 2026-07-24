@@ -1,13 +1,14 @@
 {
   "name": "Agendamentos de Optometria",
   "short_name": "Agendamentos",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f1e8",
   "theme_color": "#0b4b47",
   "icons": [
     {
-      "src": "/apple-touch-icon.png",
+      "src": "./apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
     }
