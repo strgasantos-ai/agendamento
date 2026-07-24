@@ -117,7 +117,13 @@
         <div class="records-card">
           <div class="records-toolbar">
             <div class="search-box"><span>⌕</span><input id="searchRecords" placeholder="Buscar por cliente, telefone ou endereço..."></div>
+            <div class="date-filter">
+              <label for="filterDate">Dia</label>
+              <input id="filterDate" type="date">
+              <button id="clearDateFilter" type="button">Todos</button>
+            </div>
           </div>
+          <div id="filterSummary" class="filter-summary"></div>
           <div id="recordsList" class="records-list"></div>
         </div>
       </section>

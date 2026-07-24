@@ -67,6 +67,7 @@ function saveRecords() {
 
 function renderRecords() {
   const search = $("#searchRecords").value.trim().toLocaleLowerCase("pt-BR");
+  const selectedDate = $("#filterDate").value;
   const today = new Date().toISOString().slice(0, 10);
 
   $("#totalRecords").textContent = state.records.length;
@@ -74,8 +75,13 @@ function renderRecords() {
   $("#totalAttendants").textContent = state.records.filter(record => record.visitDate >= today).length;
 
   const filtered = state.records.filter(record => {
-    return !search || `${record.patientName} ${record.phone || ""} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
-  });
+    const matchesSearch = !search || `${record.patientName} ${record.phone || ""} ${record.address}`.toLocaleLowerCase("pt-BR").includes(search);
+    return matchesSearch && (!selectedDate || record.visitDate === selectedDate);
+  }).sort((a, b) => `${a.visitDate}T${a.visitTime}`.localeCompare(`${b.visitDate}T${b.visitTime}`));
+
+  $("#filterSummary").innerHTML = selectedDate
+    ? `<strong>${filtered.length}</strong> agendamento${filtered.length === 1 ? "" : "s"} em ${formatDate(selectedDate)}`
+    : `<strong>${filtered.length}</strong> agendamento${filtered.length === 1 ? "" : "s"} no total`;
 
   $("#recordsList").innerHTML = filtered.length ? filtered.map(record => `
     <article class="record-row">
@@ -144,6 +150,11 @@ $$(".nav-item").forEach(button => button.addEventListener("click", () => switchV
 $("#logoutBtn").addEventListener("click", logout);
 $("#mobileLogout").addEventListener("click", logout);
 $("#searchRecords").addEventListener("input", renderRecords);
+$("#filterDate").addEventListener("change", renderRecords);
+$("#clearDateFilter").addEventListener("click", () => {
+  $("#filterDate").value = "";
+  renderRecords();
+});
 $("#recordsList").addEventListener("click", event => {
   const button = event.target.closest(".view-btn");
   if (button) showRecord(button.dataset.id);
