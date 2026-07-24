@@ -3,7 +3,7 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const state = {
-  user: sessionStorage.getItem("cavi_user") || "",
+  user: localStorage.getItem("cavi_user") || "",
   records: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
   view: "form",
   agendaFilter: "all"
@@ -32,7 +32,7 @@ function showToast(message) {
 
 function enterApp(name) {
   state.user = name.trim();
-  sessionStorage.setItem("cavi_user", state.user);
+  localStorage.setItem("cavi_user", state.user);
   $("#loginView").classList.add("hidden");
   $("#appView").classList.remove("hidden");
   $("#sidebarName").textContent = state.user;
@@ -45,7 +45,7 @@ function enterApp(name) {
 }
 
 function logout() {
-  sessionStorage.removeItem("cavi_user");
+  localStorage.removeItem("cavi_user");
   state.user = "";
   $("#appView").classList.add("hidden");
   $("#loginView").classList.remove("hidden");
@@ -64,6 +64,12 @@ function switchView(view) {
 
 function saveRecords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+}
+
+function refreshRecords(showMessage = false) {
+  state.records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (isAdmin() && state.view === "records") renderRecords();
+  if (showMessage) showToast("Agenda atualizada.");
 }
 
 function renderRecords() {
@@ -155,6 +161,7 @@ $$(".nav-item").forEach(button => button.addEventListener("click", () => switchV
 $("#logoutBtn").addEventListener("click", logout);
 $("#mobileLogout").addEventListener("click", logout);
 $("#searchRecords").addEventListener("input", renderRecords);
+$("#refreshRecordsBtn").addEventListener("click", () => refreshRecords(true));
 $$(".stat-card").forEach(card => card.addEventListener("click", () => {
   state.agendaFilter = card.dataset.agendaFilter;
   $("#filterDate").value = "";
@@ -186,3 +193,10 @@ $("#recordDialog").addEventListener("click", event => {
 });
 
 if (state.user) enterApp(state.user);
+
+window.addEventListener("storage", event => {
+  if (event.key === STORAGE_KEY) refreshRecords();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshRecords();
+});
