@@ -1,6 +1,9 @@
 const SUPABASE_URL = "https://yspkgwxkwuqovqukhdbk.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzcGtnd3hrd3Vxb3ZxdWtoZGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDM3MzAsImV4cCI6MjEwMDQ3OTczMH0.RIaz3q1INmhH93oEMErRm_r9nKpWw8cJhet8pkZ7eUc";
 const database = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const appointmentDatabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+});
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
@@ -75,7 +78,7 @@ function switchView(view) {
   state.view = view;
   $("#formView").classList.toggle("hidden", view !== "form");
   $("#recordsView").classList.toggle("hidden", view !== "records");
-  $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  $$("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
   if (view === "records") renderRecords();
 }
 
@@ -217,7 +220,7 @@ $("#patientForm").addEventListener("submit", async event => {
   const data = Object.fromEntries(new FormData(form).entries());
   submitButton.disabled = true;
 
-  const { error } = await database.from("appointments").insert({
+  const { error } = await appointmentDatabase.from("appointments").insert({
     patient_name: data.patientName,
     phone: data.phone,
     visit_date: data.visitDate,
@@ -229,11 +232,15 @@ $("#patientForm").addEventListener("submit", async event => {
   submitButton.disabled = false;
   if (error) return showToast("Não foi possível enviar. Tente novamente.");
   form.reset();
-  showToast("Agendamento enviado com sucesso!");
+  showToast(isAdmin() ? "Cliente cadastrado com sucesso!" : "Agendamento enviado com sucesso!");
+  if (isAdmin()) {
+    await refreshRecords();
+    switchView("records");
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-$$(".nav-item").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+$$("[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
 $("#logoutBtn").addEventListener("click", logout);
 $("#mobileLogout").addEventListener("click", logout);
 $("#searchRecords").addEventListener("input", renderRecords);

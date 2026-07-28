@@ -77,7 +77,8 @@
       </a>
       <nav id="navMenu">
         <button class="nav-item client-only active" data-view="form"><span>＋</span> Agendar visita</button>
-        <button class="nav-item admin-only" data-view="records"><span>▤</span> Cadastros</button>
+        <button class="nav-item admin-only" data-view="records"><span>▤</span> Clientes cadastrados</button>
+        <button class="nav-item admin-only" data-view="form"><span>＋</span> Novo cadastro</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="user-chip">
@@ -94,14 +95,22 @@
     </header>
 
     <main class="workspace">
+      <div class="admin-tabs admin-only" aria-label="Navegação administrativa">
+        <button class="admin-tab active" type="button" data-view="records"><span>▤</span> Clientes cadastrados</button>
+        <button class="admin-tab" type="button" data-view="form"><span>＋</span> Novo cadastro</button>
+      </div>
+
       <section id="formView">
         <div class="page-heading">
           <div>
-            <p class="eyebrow">Agendamento</p>
-            <h2>Marque sua visita</h2>
-            <p class="muted">Preencha os dados abaixo para solicitar seu atendimento.</p>
+            <p class="eyebrow client-only">Agendamento</p>
+            <p class="eyebrow admin-only">Área administrativa</p>
+            <h2 class="client-only">Marque sua visita</h2>
+            <h2 class="admin-only">Cadastrar cliente</h2>
+            <p class="muted client-only">Preencha os dados abaixo para solicitar seu atendimento.</p>
+            <p class="muted admin-only">Registre um novo agendamento sem sair da área CAVI.</p>
           </div>
-          <div class="attendant-badge">Cliente: <strong id="attendantName"></strong></div>
+          <div class="attendant-badge"><span class="client-only">Cliente:</span><span class="admin-only">Responsável:</span> <strong id="attendantName"></strong></div>
         </div>
 
         <form id="patientForm">
@@ -118,7 +127,7 @@
 
           <div class="form-actions">
             <button type="reset" class="secondary-btn">Limpar</button>
-            <button type="submit" class="primary-btn">Enviar agendamento <span>✓</span></button>
+            <button type="submit" class="primary-btn"><span class="client-only">Enviar agendamento</span><span class="admin-only">Cadastrar cliente</span> <span>✓</span></button>
           </div>
         </form>
       </section>
